@@ -1,1 +1,840 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SPX Express - Shopee</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        shopee: {
+                            orange: '#EE4D2D',
+                            orangeHover: '#d73d1d',
+                            orangeLight: '#FFF5F1',
+                            link: '#108EE9',
+                            bg: '#F5F5F5'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Modern reset and viewport handling */
+        html, body {
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .btn-transition {
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
+        }
+        
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .otp-input {
+            border-bottom: 2px solid #D1D5DB;
+            transition: border-color 0.2s ease;
+        }
+        .otp-input:focus {
+            border-bottom-color: #EE4D2D;
+            outline: none;
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-800 min-h-screen w-full flex flex-col font-sans antialiased">
+
+    <!-- Container Utama Fullscreen Device -->
+    <main class="w-full flex-1 min-h-screen flex flex-col justify-between relative overflow-hidden bg-white">
+
+        <!-- ================= HALAMAN 1: LOG IN ================= -->
+        <div id="loginPage" class="w-full h-full min-h-screen flex flex-col justify-between flex-1">
+            <!-- Header Log In -->
+            <header class="flex items-center justify-between px-4 sm:px-8 py-3.5 border-b border-gray-100 bg-white sticky top-0 z-10 w-full">
+                <div class="max-w-md mx-auto w-full flex items-center justify-between">
+                    <button type="button" onclick="showToast('Halaman awal')" class="p-1 text-shopee-orange active:opacity-70 focus:outline-none">
+                        <svg class="w-6 h-6 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
+                        </svg>
+                    </button>
+                    <h1 class="text-xl font-medium text-gray-800 flex-1 ml-4">Log In</h1>
+                    <button type="button" onclick="showToast('Pusat Bantuan Shopee')" class="p-1 text-shopee-orange active:opacity-70 focus:outline-none">
+                        <svg class="w-6 h-6 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="9" stroke-width="1.8"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9.75a2.25 2.25 0 113.75 1.706c-.636.56-1.5 1.044-1.5 2.044V14" />
+                            <circle cx="12" cy="17" r="0.75" fill="currentColor" stroke-width="0.5"/>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Isi Content Log In -->
+            <div class="flex-1 px-6 sm:px-8 py-6 flex flex-col justify-between overflow-y-auto no-scrollbar max-w-md mx-auto w-full">
+                <div>
+                    <!-- Logo Shopee -->
+                    <div class="flex justify-center mb-8 pt-4">
+                        <img src="https://cdn.phototourl.com/free/2026-08-22-70518aae-43bf-4671-a66c-35e6fdbe1c91.jpg" 
+                             alt="Logo Shopee" 
+                             class="h-20 sm:h-24 w-auto object-contain"
+                             onerror="this.onerror=null; this.src='https://upload.wikimedia.org/wikipedia/commons/fe/fe/Shopee.svg';">
+                    </div>
+
+                    <!-- Form Input Telepon -->
+                    <form id="loginForm" onsubmit="goToOTPPage(event)">
+                        <div class="relative flex items-center border-b border-gray-300 focus-within:border-gray-500 py-3 transition-colors">
+                            <span class="text-gray-500 mr-3">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-2.826-1.015-5.118-3.307-6.133-6.133l1.293-.97c.362-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/>
+                                </svg>
+                            </span>
+                            <input type="tel" id="phoneInput" placeholder="Telepon" value="083879848134" autocomplete="tel" class="w-full bg-transparent text-gray-800 placeholder-gray-400 focus:outline-none text-base font-normal" oninput="validateInput()">
+                            <button type="button" id="clearBtn" onclick="clearInput()" class="text-gray-400 hover:text-gray-600 focus:outline-none p-1">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <button type="submit" id="submitBtn" class="w-full mt-6 py-3 bg-shopee-orange text-white font-medium rounded-md text-base btn-transition select-none hover:bg-shopee-orangeHover shadow-sm">
+                            Lanjut
+                        </button>
+                    </form>
+
+                    <div class="mt-4 text-right">
+                        <button type="button" onclick="toggleLoginMode()" id="switchModeBtn" class="text-shopee-link text-sm hover:opacity-80 transition-opacity focus:outline-none">
+                            Log in dengan Password
+                        </button>
+                    </div>
+
+                    <div class="relative flex py-6 items-center">
+                        <div class="flex-grow border-t border-gray-200"></div>
+                        <span class="flex-shrink mx-3 text-xs text-gray-400 font-normal tracking-wider">ATAU</span>
+                        <div class="flex-grow border-t border-gray-200"></div>
+                    </div>
+
+                    <!-- Tombol Opsi Login Sosial -->
+                    <div class="space-y-3">
+                        <button type="button" onclick="handleSocialLogin('Google')" class="w-full py-2.5 px-4 border border-gray-300 rounded-md flex items-center justify-center gap-3 text-gray-700 text-sm hover:bg-gray-50 active:bg-gray-100 transition-colors">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24">
+                                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                            </svg>
+                            <span>Log In dengan Google</span>
+                        </button>
+
+                        <button type="button" onclick="handleSocialLogin('Facebook')" class="w-full py-2.5 px-4 border border-gray-300 rounded-md flex items-center justify-center gap-3 text-gray-700 text-sm hover:bg-gray-50 active:bg-gray-100 transition-colors">
+                            <svg class="w-5 h-5" fill="#1877F2" viewBox="0 0 24 24">
+                                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                            </svg>
+                            <span>Log In dengan Facebook</span>
+                        </button>
+
+                        <button type="button" onclick="handleSocialLogin('Passkey')" class="w-full py-2.5 px-4 border border-gray-300 rounded-md flex items-center justify-center gap-3 text-gray-700 text-sm hover:bg-gray-50 active:bg-gray-100 transition-colors">
+                            <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/>
+                            </svg>
+                            <span>Login dengan Passkey</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-8 mb-4">
+                    <div class="text-center text-sm text-gray-600 mb-6">
+                        Belum punya akun? 
+                        <button type="button" onclick="showToast('Navigasi Pendaftaran')" class="text-shopee-link hover:underline ml-0.5">Daftar</button>
+                    </div>
+
+                    <div class="border-t border-gray-200 pt-3 pb-1">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2 text-gray-700">
+                                <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M7.864 4.243A7.5 7.5 0 0119.5 10.5c0 2.92-.556 5.709-1.568 8.268M5.742 6.364A9 9 0 003 10.5c0 2.496.506 4.875 1.42 7.04M12 3a9 9 0 00-6.258 2.535M12 9a2.25 2.25 0 00-2.25 2.25c0 1.952-.392 3.816-1.101 5.518M12 12.75a2.25 2.25 0 002.25-2.25M15 10.5A3 3 0 0012 7.5m0 0a3 3 0 00-3 3"/>
+                                </svg>
+                                <span class="text-xs sm:text-sm text-gray-700">Aktifkan Autentikasi Sidik Jari</span>
+                                <button type="button" onclick="showToast('Autentikasi sidik jari')" class="text-gray-400 hover:text-gray-600">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <circle cx="12" cy="12" r="9" stroke-width="1.6"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M12 11v5m0-8h.01"/>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <label class="relative inline-flex items-center cursor-pointer select-none">
+                                <input type="checkbox" id="fingerprintToggle" class="sr-only peer" checked onchange="handleFingerprintToggle(this)">
+                                <div class="w-12 h-7 bg-gray-300 rounded-full peer peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-[#34C759]"></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ================= HALAMAN 2: VERIFIKASI KODE OTP ================= -->
+        <div id="otpPage" class="w-full h-full min-h-screen flex flex-col justify-between flex-1 hidden">
+            <header class="flex items-center justify-between px-4 sm:px-8 py-3.5 border-b border-gray-100 bg-white sticky top-0 z-10 w-full">
+                <div class="max-w-md mx-auto w-full flex items-center justify-between">
+                    <button type="button" onclick="goToLoginPage()" class="p-1 text-shopee-orange active:opacity-70 focus:outline-none">
+                        <svg class="w-6 h-6 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
+                        </svg>
+                    </button>
+                    <h1 class="text-lg font-medium text-gray-800 flex-1 ml-4 truncate">Masukkan Kode Verifikasi (...</h1>
+                    <button type="button" onclick="showToast('Pusat Bantuan OTP')" class="p-1 text-shopee-orange active:opacity-70 focus:outline-none">
+                        <svg class="w-6 h-6 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="9" stroke-width="1.8"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9.75a2.25 2.25 0 113.75 1.706c-.636.56-1.5 1.044-1.5 2.044V14" />
+                            <circle cx="12" cy="17" r="0.75" fill="currentColor" stroke-width="0.5"/>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <div class="flex-1 px-6 sm:px-8 pt-12 pb-6 flex flex-col justify-start items-center text-center overflow-y-auto no-scrollbar max-w-md mx-auto w-full">
+                <p class="text-gray-700 text-sm font-normal mb-3">
+                    Kode OTP dikirim melalui <span class="font-semibold text-gray-800">WhatsApp</span> ke
+                </p>
+
+                <div class="flex items-center justify-center space-x-2 mb-10">
+                    <div class="w-6 h-6 bg-[#25D366] rounded-full flex items-center justify-center text-white shadow-sm">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+                        </svg>
+                    </div>
+                    <span id="otpPhoneNumber" class="text-lg font-medium text-gray-900 tracking-wide">
+                        (+62) 838-7984-8134
+                    </span>
+                </div>
+
+                <div class="flex justify-center items-center space-x-3 mb-10 w-full max-w-xs" id="otpContainer">
+                    <input type="text" maxlength="1" class="otp-input w-10 h-12 text-center text-xl font-medium text-gray-800 bg-transparent" autofocus onkeyup="handleOtpInput(this, 0, event)">
+                    <input type="text" maxlength="1" class="otp-input w-10 h-12 text-center text-xl font-medium text-gray-800 bg-transparent" onkeyup="handleOtpInput(this, 1, event)">
+                    <input type="text" maxlength="1" class="otp-input w-10 h-12 text-center text-xl font-medium text-gray-800 bg-transparent" onkeyup="handleOtpInput(this, 2, event)">
+                    <input type="text" maxlength="1" class="otp-input w-10 h-12 text-center text-xl font-medium text-gray-800 bg-transparent" onkeyup="handleOtpInput(this, 3, event)">
+                    <input type="text" maxlength="1" class="otp-input w-10 h-12 text-center text-xl font-medium text-gray-800 bg-transparent" onkeyup="handleOtpInput(this, 4, event)">
+                    <input type="text" maxlength="1" class="otp-input w-10 h-12 text-center text-xl font-medium text-gray-800 bg-transparent" onkeyup="handleOtpInput(this, 5, event)">
+                </div>
+
+                <div id="timerContainer" class="text-sm text-gray-600">
+                    Mohon tunggu <span id="countdownTimer" class="text-shopee-orange font-semibold">120</span> detik untuk mengirim ulang.
+                </div>
+
+                <div id="resendContainer" class="hidden text-sm">
+                    Tidak menerima kode? 
+                    <button type="button" onclick="resendOTP()" class="text-shopee-orange font-semibold hover:underline ml-1">Kirim ulang</button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ================= HALAMAN 3: DASBOR UTAMA SPX EXPRESS ================= -->
+        <div id="spxPage" class="w-full h-full min-h-screen flex flex-col justify-between flex-1 hidden bg-gray-50">
+            <!-- Header SPX Express -->
+            <header class="flex items-center justify-between px-4 sm:px-8 py-3.5 border-b border-gray-100 bg-white sticky top-0 z-10 shadow-sm w-full">
+                <div class="max-w-3xl mx-auto w-full flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <img src="https://cdn.phototourl.com/free/2026-08-21-ddfd564e-1ab8-4451-86d5-f3b956cde464.jpg" 
+                             alt="Logo SPX Express" 
+                             class="h-9 w-auto object-contain"
+                             onerror="this.onerror=null; this.src='https://upload.wikimedia.org/wikipedia/commons/fe/fe/Shopee.svg';">
+                        <div class="border-l border-gray-300 h-5 my-auto pl-2">
+                            <span class="text-xs font-semibold tracking-wider text-shopee-orange">EXPRESS</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-3">
+                        <button type="button" onclick="showToast('Notifikasi SPX')" class="p-1 text-gray-600 hover:text-shopee-orange focus:outline-none relative">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
+                            </svg>
+                            <span class="absolute top-1 right-1 w-2 h-2 bg-shopee-orange rounded-full"></span>
+                        </button>
+                        <button type="button" onclick="goToLoginPage()" class="p-1 text-gray-600 hover:text-shopee-orange focus:outline-none" title="Keluar">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l3 3m0 0l-3 3m3-3H2.25"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content SPX Main Dashboard -->
+            <div class="flex-1 overflow-y-auto no-scrollbar pb-8">
+                <div class="max-w-3xl mx-auto w-full">
+                    <!-- Banner Info Promo -->
+                    <div class="bg-gradient-to-r from-shopee-orange to-[#FF6B35] sm:rounded-b-2xl p-6 text-white relative overflow-hidden shadow-inner">
+                        <div class="relative z-10 max-w-xl">
+                            <span class="text-xs font-semibold bg-white/20 backdrop-blur-md px-3 py-1 rounded-full uppercase tracking-wider">Layanan Pengiriman Tercepat</span>
+                            <h2 class="text-xl sm:text-2xl font-bold mt-2">Lacak & Kirim Paket Tanpa Ribet</h2>
+                            <p class="text-xs sm:text-sm text-white/90 mt-1">Layanan kurir resmi terlengkap terintegrasi langsung dengan Shopee.</p>
+                        </div>
+                    </div>
+
+                    <!-- Bagian LAYANAN KAMI -->
+                    <div class="px-4 sm:px-6 py-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-base sm:text-lg font-bold text-gray-800 flex items-center gap-2">
+                                <span class="w-1.5 h-4 bg-shopee-orange rounded-full inline-block"></span>
+                                Layanan Kami
+                            </h3>
+                            <span class="text-xs text-gray-500">SPX Express Indonesia</span>
+                        </div>
+
+                        <!-- Grid 4 Layanan Utama -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-4">
+                            <!-- Menu 1: Cek Resi -->
+                            <button type="button" onclick="openSpxSubMenu('cekResi')" class="bg-white p-4 sm:p-5 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-all text-left flex flex-col justify-between group active:scale-95">
+                                <div class="w-11 h-11 bg-orange-50 rounded-lg flex items-center justify-center text-shopee-orange mb-3 group-hover:bg-shopee-orange group-hover:text-white transition-colors">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800 text-sm">Cek Resi</h4>
+                                    <p class="text-xs text-gray-500 mt-0.5">Lacak lokasi paket terkini</p>
+                                </div>
+                            </button>
+
+                            <!-- Menu 2: Retur Paket -->
+                            <button type="button" onclick="openSpxSubMenu('returPaket')" class="bg-white p-4 sm:p-5 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-all text-left flex flex-col justify-between group active:scale-95">
+                                <div class="w-11 h-11 bg-blue-50 rounded-lg flex items-center justify-center text-blue-600 mb-3 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 016 6v3"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800 text-sm">Retur Paket</h4>
+                                    <p class="text-xs text-gray-500 mt-0.5">Pengajuan & upload foto</p>
+                                </div>
+                            </button>
+
+                            <!-- Menu 3: Pick Up Paket -->
+                            <button type="button" onclick="openSpxSubMenu('pickUp')" class="bg-white p-4 sm:p-5 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-all text-left flex flex-col justify-between group active:scale-95">
+                                <div class="w-11 h-11 bg-emerald-50 rounded-lg flex items-center justify-center text-emerald-600 mb-3 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0C2.678 5.578 2.25 6.058 2.25 6.626v.958m12 0A2.25 2.25 0 0116.5 9.75v4.5a2.25 2.25 0 01-2.25 2.25h-10.5A2.25 2.25 0 011.5 14.25v-4.5a2.25 2.25 0 012.25-2.25m12 0h-12"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800 text-sm">Pick Up Paket</h4>
+                                    <p class="text-xs text-gray-500 mt-0.5">Penjemputan ke lokasi</p>
+                                </div>
+                            </button>
+
+                            <!-- Menu 4: Masalah Paket Lainnya -->
+                            <button type="button" onclick="openSpxSubMenu('masalahPaket')" class="bg-white p-4 sm:p-5 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-all text-left flex flex-col justify-between group active:scale-95">
+                                <div class="w-11 h-11 bg-purple-50 rounded-lg flex items-center justify-center text-purple-600 mb-3 group-hover:bg-purple-600 group-hover:text-white transition-colors">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800 text-sm">Masalah Paket</h4>
+                                    <p class="text-xs text-gray-500 mt-0.5">Pengaduan & Bantuan</p>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Input Cepat Lacak Resi -->
+                    <div class="px-4 sm:px-6">
+                        <div class="bg-shopee-orangeLight border border-orange-200 rounded-xl p-4 sm:p-5">
+                            <label class="block text-xs font-semibold text-shopee-orange uppercase tracking-wider mb-2">Lacak Cepat Resi SPX</label>
+                            <div class="flex items-center bg-white rounded-lg border border-gray-300 p-2 focus-within:border-shopee-orange">
+                                <input type="text" id="quickResiInput" placeholder="Masukkan No. Resi (cth: SPX12345678)" class="w-full text-xs sm:text-sm px-2 text-gray-800 focus:outline-none">
+                                <button type="button" onclick="quickCheckResi()" class="bg-shopee-orange text-white text-xs sm:text-sm px-5 py-2 rounded-md font-medium hover:bg-shopee-orangeHover">Lacak</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ================= SUB-HALAMAN FUNGSIONAL SPX ================= -->
+        
+        <!-- SUB-MENU 1: CEK RESI -->
+        <div id="subCekResi" class="w-full h-full min-h-screen flex flex-col justify-between flex-1 hidden bg-white">
+            <header class="flex items-center justify-between px-4 sm:px-8 py-3.5 border-b border-gray-100 sticky top-0 z-10 bg-white w-full">
+                <div class="max-w-xl mx-auto w-full flex items-center justify-between">
+                    <button type="button" onclick="closeSubMenu()" class="p-1 text-shopee-orange focus:outline-none">
+                        <svg class="w-6 h-6 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+                    </button>
+                    <h1 class="text-base font-bold text-gray-800">Cek Resi SPX Express</h1>
+                    <div class="w-6"></div>
+                </div>
+            </header>
+
+            <div class="flex-1 p-5 sm:p-8 overflow-y-auto no-scrollbar max-w-xl mx-auto w-full">
+                <form onsubmit="handleCekResi(event)">
+                    <label class="block text-xs font-medium text-gray-700 mb-1">Nomor Resi / Tracking ID</label>
+                    <div class="flex items-center border border-gray-300 rounded-lg p-2.5 focus-within:border-shopee-orange">
+                        <input type="text" id="resiInputField" placeholder="Contoh: SPXID0293849102" required class="w-full text-sm focus:outline-none text-gray-800 uppercase">
+                        <button type="submit" class="bg-shopee-orange text-white text-xs px-4 py-2 rounded font-medium">Cari</button>
+                    </div>
+                </form>
+
+                <div id="resiResult" class="mt-6 hidden">
+                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 sm:p-6">
+                        <div class="flex justify-between items-center border-b border-gray-200 pb-3 mb-3">
+                            <div>
+                                <span class="text-xs text-gray-500">Nomor Resi</span>
+                                <h4 class="font-bold text-gray-800 text-sm sm:text-base" id="displayResiNum">SPXID0293849102</h4>
+                            </div>
+                            <span class="bg-emerald-100 text-emerald-700 text-xs px-2.5 py-1 rounded-full font-semibold">Dalam Pengiriman</span>
+                        </div>
+
+                        <div class="space-y-4 text-xs sm:text-sm">
+                            <div class="flex items-start gap-3">
+                                <div class="w-3 h-3 bg-shopee-orange rounded-full mt-1 flex-shrink-0 ring-4 ring-orange-100"></div>
+                                <div>
+                                    <p class="font-bold text-gray-800">Paket sedang dibawa oleh Kurir (Pak Budi)</p>
+                                    <p class="text-gray-400 mt-0.5">Hari ini, 09:30 WIB • Hub Jakarta Selatan</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="w-2.5 h-2.5 bg-gray-300 rounded-full mt-1 flex-shrink-0 ml-0.5"></div>
+                                <div>
+                                    <p class="font-medium text-gray-700">Paket telah tiba di Sorting Hub Jakarta</p>
+                                    <p class="text-gray-400 mt-0.5">Kemarin, 21:15 WIB</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="w-2.5 h-2.5 bg-gray-300 rounded-full mt-1 flex-shrink-0 ml-0.5"></div>
+                                <div>
+                                    <p class="font-medium text-gray-700">Paket telah diserahkan ke SPX Express oleh Penjual</p>
+                                    <p class="text-gray-400 mt-0.5">22 Aug, 14:00 WIB</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUB-MENU 2: RETUR PAKET (Upload Foto) -->
+        <div id="subReturPaket" class="w-full h-full min-h-screen flex flex-col justify-between flex-1 hidden bg-white">
+            <header class="flex items-center justify-between px-4 sm:px-8 py-3.5 border-b border-gray-100 sticky top-0 z-10 bg-white w-full">
+                <div class="max-w-xl mx-auto w-full flex items-center justify-between">
+                    <button type="button" onclick="closeSubMenu()" class="p-1 text-shopee-orange focus:outline-none">
+                        <svg class="w-6 h-6 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+                    </button>
+                    <h1 class="text-base font-bold text-gray-800">Pengajuan Retur Paket</h1>
+                    <div class="w-6"></div>
+                </div>
+            </header>
+
+            <div class="flex-1 p-5 sm:p-8 overflow-y-auto no-scrollbar max-w-xl mx-auto w-full">
+                <form onsubmit="handleReturSubmit(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Nomor Resi Paket</label>
+                        <input type="text" placeholder="Masukkan No. Resi" required class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:border-shopee-orange">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Alasan Pengembalian</label>
+                        <select required class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:border-shopee-orange bg-white">
+                            <option value="">-- Pilih Alasan --</option>
+                            <option value="rusak">Barang Rusak / Cacat</option>
+                            <option value="salah">Barang Tidak Sesuai Pesanan</option>
+                            <option value="kurang">Kelengkapan Barang Kurang</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Catatan Tambahan</label>
+                        <textarea placeholder="Tuliskan detail kondisi paket..." rows="3" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:border-shopee-orange"></textarea>
+                    </div>
+
+                    <!-- Input Upload Foto -->
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Upload Foto Bukti Paket</label>
+                        <div class="border-2 border-dashed border-gray-300 rounded-xl p-5 text-center hover:border-shopee-orange transition-colors cursor-pointer bg-gray-50 relative">
+                            <input type="file" id="returPhotoInput" accept="image/*" onchange="previewImage(this, 'photoPreview')" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                            <div id="uploadPlaceholder" class="space-y-1">
+                                <svg class="w-8 h-8 text-gray-400 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0c-.693.04-1.346.42-1.736 1.039l-.821 1.316z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"/>
+                                </svg>
+                                <p class="text-xs text-gray-600 font-medium">Klik untuk upload foto</p>
+                                <p class="text-[10px] text-gray-400">Format: JPG, PNG (Maks 5MB)</p>
+                            </div>
+                            <img id="photoPreview" class="hidden max-h-48 mx-auto rounded-lg object-contain mt-2 shadow">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-shopee-orange text-white font-medium rounded-lg shadow hover:bg-shopee-orangeHover">Kirim Pengajuan Retur</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- SUB-MENU 3: PICK UP PAKET -->
+        <div id="subPickUp" class="w-full h-full min-h-screen flex flex-col justify-between flex-1 hidden bg-white">
+            <header class="flex items-center justify-between px-4 sm:px-8 py-3.5 border-b border-gray-100 sticky top-0 z-10 bg-white w-full">
+                <div class="max-w-xl mx-auto w-full flex items-center justify-between">
+                    <button type="button" onclick="closeSubMenu()" class="p-1 text-shopee-orange focus:outline-none">
+                        <svg class="w-6 h-6 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+                    </button>
+                    <h1 class="text-base font-bold text-gray-800">Penjemputan Paket (Pick Up)</h1>
+                    <div class="w-6"></div>
+                </div>
+            </header>
+
+            <div class="flex-1 p-5 sm:p-8 overflow-y-auto no-scrollbar max-w-xl mx-auto w-full">
+                <form onsubmit="handlePickUpSubmit(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Nama Pengirim</label>
+                        <input type="text" placeholder="Nama Lengkap" required class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:border-shopee-orange">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Nomor Telepon</label>
+                        <input type="tel" placeholder="08xxxxxxxxxx" required class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:border-shopee-orange">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Alamat Lengkap Penjemputan</label>
+                        <textarea placeholder="Jl. Nama Jalan, No. Rumah, RT/RW, Kecamatan..." rows="3" required class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:border-shopee-orange"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Tanggal Pick Up</label>
+                            <input type="date" required class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:outline-none focus:border-shopee-orange bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Estimasi Jumlah</label>
+                            <input type="number" min="1" placeholder="cth: 3 paket" required class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:border-shopee-orange">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-emerald-600 text-white font-medium rounded-lg shadow hover:bg-emerald-700">Jadwalkan Pick Up</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- SUB-MENU 4: MASALAH PAKET LAINNYA -->
+        <div id="subMasalahPaket" class="w-full h-full min-h-screen flex flex-col justify-between flex-1 hidden bg-white">
+            <header class="flex items-center justify-between px-4 sm:px-8 py-3.5 border-b border-gray-100 sticky top-0 z-10 bg-white w-full">
+                <div class="max-w-xl mx-auto w-full flex items-center justify-between">
+                    <button type="button" onclick="closeSubMenu()" class="p-1 text-shopee-orange focus:outline-none">
+                        <svg class="w-6 h-6 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+                    </button>
+                    <h1 class="text-base font-bold text-gray-800">Laporan Masalah Paket</h1>
+                    <div class="w-6"></div>
+                </div>
+            </header>
+
+            <div class="flex-1 p-5 sm:p-8 overflow-y-auto no-scrollbar max-w-xl mx-auto w-full">
+                <form onsubmit="handleMasalahSubmit(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Kategori Masalah</label>
+                        <select required class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:border-shopee-orange bg-white">
+                            <option value="">-- Pilih Kendala --</option>
+                            <option value="terlambat">Paket Belum Sampai / Terlambat</option>
+                            <option value="salah_alamat">Kurir Salah Alamat Pengiriman</option>
+                            <option value="hilang">Paket Dinyatakan Hilang</option>
+                            <option value="sikap_kurir">Laporan Pelayanan Kurir</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Nomor Resi (Optional)</label>
+                        <input type="text" placeholder="Masukkan No. Resi jika ada" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:border-shopee-orange">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Deskripsi Masalah</label>
+                        <textarea placeholder="Jelaskan kronologi kendala pengiriman Anda secara lengkap..." rows="4" required class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:border-shopee-orange"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-purple-600 text-white font-medium rounded-lg shadow hover:bg-purple-700">Kirim Laporan Pengaduan</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Custom Toast Notification -->
+        <div id="toast" class="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-gray-800/90 text-white text-xs sm:text-sm px-5 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 z-50 text-center max-w-[85%] border border-gray-700">
+            Notification
+        </div>
+    </main>
+
+    <!-- Script Logika Aplikasi -->
+    <script>
+        let isPasswordMode = false;
+        let countdownValue = 120;
+        let timerInterval = null;
+
+        function validateInput() {
+            const input = document.getElementById('phoneInput');
+            const submitBtn = document.getElementById('submitBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const val = input.value.trim();
+
+            if (val.length > 0) {
+                clearBtn.classList.remove('hidden');
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('bg-[#E8E8E8]', 'text-[#C4C4C4]', 'cursor-not-allowed');
+                submitBtn.classList.add('bg-shopee-orange', 'text-white', 'hover:bg-shopee-orangeHover', 'shadow-sm');
+            } else {
+                clearBtn.classList.add('hidden');
+                submitBtn.disabled = true;
+                submitBtn.classList.add('bg-[#E8E8E8]', 'text-[#C4C4C4]', 'cursor-not-allowed');
+                submitBtn.classList.remove('bg-shopee-orange', 'text-white', 'hover:bg-shopee-orangeHover', 'shadow-sm');
+            }
+        }
+
+        function clearInput() {
+            const input = document.getElementById('phoneInput');
+            input.value = '';
+            validateInput();
+            input.focus();
+        }
+
+        function formatPhoneNumber(rawPhone) {
+            let cleaned = rawPhone.replace(/\D/g, '');
+            if (cleaned.startsWith('0')) {
+                cleaned = '62' + cleaned.substring(1);
+            } else if (!cleaned.startsWith('62') && cleaned.length > 0) {
+                cleaned = '62' + cleaned;
+            }
+            if (cleaned.length === 0) return rawPhone;
+
+            let countryCode = '(+' + cleaned.substring(0, 2) + ')';
+            let rest = cleaned.substring(2);
+            let part1 = rest.substring(0, 3);
+            let part2 = rest.substring(3, 7);
+            let part3 = rest.substring(7, 12);
+
+            let formatted = countryCode;
+            if (part1) formatted += ' ' + part1;
+            if (part2) formatted += '-' + part2;
+            if (part3) formatted += '-' + part3;
+
+            return formatted;
+        }
+
+        function goToOTPPage(e) {
+            e.preventDefault();
+            const phoneVal = document.getElementById('phoneInput').value.trim();
+            if (!phoneVal) return;
+
+            const formattedPhone = formatPhoneNumber(phoneVal);
+            document.getElementById('otpPhoneNumber').innerText = formattedPhone;
+
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('otpPage').classList.remove('hidden');
+
+            resetOTPInputs();
+            startCountdownTimer(120);
+            showToast(`Kode OTP dikirim ke ${formattedPhone}`);
+        }
+
+        function goToLoginPage() {
+            clearInterval(timerInterval);
+            hideAllPages();
+            document.getElementById('loginPage').classList.remove('hidden');
+        }
+
+        function goToSpxDashboard() {
+            clearInterval(timerInterval);
+            hideAllPages();
+            document.getElementById('spxPage').classList.remove('hidden');
+        }
+
+        function hideAllPages() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('otpPage').classList.add('hidden');
+            document.getElementById('spxPage').classList.add('hidden');
+            closeSubMenu();
+        }
+
+        function startCountdownTimer(seconds) {
+            clearInterval(timerInterval);
+            countdownValue = seconds;
+
+            const timerDisplay = document.getElementById('countdownTimer');
+            const timerContainer = document.getElementById('timerContainer');
+            const resendContainer = document.getElementById('resendContainer');
+
+            timerContainer.classList.remove('hidden');
+            resendContainer.classList.add('hidden');
+            timerDisplay.innerText = countdownValue;
+
+            timerInterval = setInterval(() => {
+                countdownValue--;
+                timerDisplay.innerText = countdownValue;
+
+                if (countdownValue <= 0) {
+                    clearInterval(timerInterval);
+                    timerContainer.classList.add('hidden');
+                    resendContainer.classList.remove('hidden');
+                }
+            }, 1000);
+        }
+
+        function resendOTP() {
+            showToast('Kode OTP baru telah dikirim!');
+            resetOTPInputs();
+            startCountdownTimer(120);
+        }
+
+        function resetOTPInputs() {
+            const inputs = document.querySelectorAll('#otpContainer input');
+            inputs.forEach((input, index) => {
+                input.value = '';
+                if (index === 0) input.focus();
+            });
+        }
+
+        function handleOtpInput(element, index, event) {
+            const inputs = document.querySelectorAll('#otpContainer input');
+            
+            if (event.key === 'Backspace') {
+                if (index > 0 && element.value === '') {
+                    inputs[index - 1].focus();
+                }
+                return;
+            }
+
+            if (element.value.length === 1 && index < inputs.length - 1) {
+                inputs[index + 1].focus();
+            }
+
+            let fullOtp = '';
+            inputs.forEach(i => fullOtp += i.value);
+            if (fullOtp.length === 6) {
+                showToast('OTP Berhasil! Membuka SPX Express...');
+                setTimeout(() => {
+                    goToSpxDashboard();
+                }, 800);
+            }
+        }
+
+        function openSpxSubMenu(menuKey) {
+            document.getElementById('spxPage').classList.add('hidden');
+            if (menuKey === 'cekResi') document.getElementById('subCekResi').classList.remove('hidden');
+            if (menuKey === 'returPaket') document.getElementById('subReturPaket').classList.remove('hidden');
+            if (menuKey === 'pickUp') document.getElementById('subPickUp').classList.remove('hidden');
+            if (menuKey === 'masalahPaket') document.getElementById('subMasalahPaket').classList.remove('hidden');
+        }
+
+        function closeSubMenu() {
+            document.getElementById('subCekResi').classList.add('hidden');
+            document.getElementById('subReturPaket').classList.add('hidden');
+            document.getElementById('subPickUp').classList.add('hidden');
+            document.getElementById('subMasalahPaket').classList.add('hidden');
+            document.getElementById('spxPage').classList.remove('hidden');
+        }
+
+        function quickCheckResi() {
+            const val = document.getElementById('quickResiInput').value.trim();
+            if (!val) {
+                showToast('Masukkan nomor resi terlebih dahulu');
+                return;
+            }
+            openSpxSubMenu('cekResi');
+            document.getElementById('resiInputField').value = val;
+            handleCekResi(new Event('submit'));
+        }
+
+        function handleCekResi(e) {
+            e.preventDefault();
+            const resi = document.getElementById('resiInputField').value.trim();
+            if(!resi) return;
+            document.getElementById('displayResiNum').innerText = resi.toUpperCase();
+            document.getElementById('resiResult').classList.remove('hidden');
+            showToast('Menampilkan data lacak resi');
+        }
+
+        function previewImage(input, previewId) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.getElementById(previewId);
+                    img.src = e.target.result;
+                    img.classList.remove('hidden');
+                    document.getElementById('uploadPlaceholder').classList.add('hidden');
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function handleReturSubmit(e) {
+            e.preventDefault();
+            showToast('Pengajuan retur paket berhasil dikirim!');
+            setTimeout(closeSubMenu, 1500);
+        }
+
+        function handlePickUpSubmit(e) {
+            e.preventDefault();
+            showToast('Jadwal Pick Up paket berhasil dibuat!');
+            setTimeout(closeSubMenu, 1500);
+        }
+
+        function handleMasalahSubmit(e) {
+            e.preventDefault();
+            showToast('Laporan masalah berhasil dikirim ke CS SPX!');
+            setTimeout(closeSubMenu, 1500);
+        }
+
+        function toggleLoginMode() {
+            isPasswordMode = !isPasswordMode;
+            const input = document.getElementById('phoneInput');
+            const switchBtn = document.getElementById('switchModeBtn');
+
+            if (isPasswordMode) {
+                input.placeholder = "No. HP / Email / Username";
+                switchBtn.innerText = "Log in dengan No. Handphone";
+                showToast("Mode Login Password");
+            } else {
+                input.placeholder = "Telepon";
+                switchBtn.innerText = "Log in dengan Password";
+                showToast("Mode Login Telepon");
+            }
+            clearInput();
+        }
+
+        function handleSocialLogin(provider) {
+            showToast(`Membuka otentikasi ${provider}...`);
+        }
+
+        function handleFingerprintToggle(checkbox) {
+            showToast(checkbox.checked ? "Autentikasi Sidik Jari Aktif" : "Autentikasi Sidik Jari Nonaktif");
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2500);
+        }
+
+        validateInput();
+    </script>
+</body>
+</html>
+
 
